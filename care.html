@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Care Guides - ArachnoBoutique</title>
+    <meta name="description" content="Comprehensive care guides for jumping spiders and tarantulas. Expert advice on habitat, feeding, and health.">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'charcoal': '#1a1a1a',
+                        'forest': '#2d4a3e',
+                        'ivory': '#f8f6f0',
+                        'amber': '#d4a574',
+                        'sage': '#a8b5a0',
+                        'burgundy': '#6b2737',
+                        'copper': '#b87333',
+                        'slate': '#4a5568'
+                    },
+                    fontFamily: {
+                        'crimson': ['Crimson Text', 'serif'],
+                        'inter': ['Inter', 'sans-serif'],
+                        'playfair': ['Playfair Display', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d4a3e 100%);
+            background-attachment: fixed;
+        }
+        
+        .glass-effect {
+            background: rgba(248, 246, 240, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #b87333 0%, #d4a574 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(184, 115, 51, 0.4);
+        }
+        
+        .cart-badge {
+            background: #b87333;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: -8px;
+            right: -8px;
+        }
+        
+        .species-selector {
+            transition: all 0.3s ease;
+        }
+        
+        .species-selector:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .species-selector.active {
+            border-color: #b87333;
+            background: rgba(184, 115, 51, 0.1);
+        }
+        
+        .care-content {
+            display: none;
+        }
+        
+        .care-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #b87333 0%, #d4a574 100%);
+            height: 8px;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        .habitat-builder {
+            background: #f8f6f0;
+            border: 2px dashed #b87333;
+            border-radius: 12px;
+            min-height: 300px;
+            position: relative;
+        }
+        
+        .habitat-item {
+            position: absolute;
+            cursor: move;
+            transition: all 0.3s ease;
+        }
+        
+        .habitat-item:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body class="font-inter text-ivory">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-effect border-b border-amber/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <img src="resources/logo.jpg" alt="ArachnoBoutique Logo" class="h-10 w-10 rounded-full mr-3">
+                    <span class="font-playfair text-2xl font-bold text-charcoal">ArachnoBoutique</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-charcoal font-medium hover:text-copper transition-colors">Home</a>
+                    <a href="shop.html" class="text-charcoal font-medium hover:text-copper transition-colors">Shop</a>
+                    <a href="care.html" class="text-copper font-medium">Care Guides</a>
+                    <a href="about.html" class="text-charcoal font-medium hover:text-copper transition-colors">About</a>
+                </div>
+                
+                <div class="flex items-center">
+                    <button id="cart-toggle" class="relative p-2 text-charcoal hover:text-copper transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9m-9 0V19a2 2 0 002 2h9a2 2 0 002-2v-6"></path>
+                        </svg>
+                        <span id="cart-count" class="cart-badge hidden">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="pt-24 pb-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h1 class="font-crimson text-4xl md:text-6xl font-bold text-ivory mb-4">Expert Care Guides</h1>
+                <p class="text-xl text-ivory/80 max-w-2xl mx-auto">Comprehensive care instructions from our team of arachnid specialists</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Species Selector -->
+    <section class="pb-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="font-crimson text-3xl font-bold text-ivory mb-8 text-center">Choose Your Species</h2>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="species-selector glass-effect rounded-xl p-6 cursor-pointer active" data-species="phidippus-regius">
+                    <div class="aspect-square mb-4 overflow-hidden rounded-lg">
+                        <img src="https://kimi-web-img.moonshot.cn/img/www.bigappleherp.com/b3f9965590b2f2e942ca85f0418babf72ae0ef7c.jpg" alt="Phidippus regius" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-crimson text-xl font-bold text-charcoal mb-2">Phidippus regius</h3>
+                    <p class="text-slate text-sm">Regal Jumping Spider</p>
+                    <span class="inline-block mt-2 px-3 py-1 bg-sage text-white text-xs rounded-full">Beginner</span>
+                </div>
+                
+                <div class="species-selector glass-effect rounded-xl p-6 cursor-pointer" data-species="brachypelma-hamorii">
+                    <div class="aspect-square mb-4 overflow-hidden rounded-lg">
+                        <img src="https://kimi-web-img.moonshot.cn/img/fearnottarantulas.com/1ae9bf7ffba696b6992b6013c8d6ed4deeecc3da.jpg" alt="Brachypelma hamorii" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-crimson text-xl font-bold text-charcoal mb-2">Brachypelma hamorii</h3>
+                    <p class="text-slate text-sm">Mexican Red-Knee</p>
+                    <span class="inline-block mt-2 px-3 py-1 bg-sage text-white text-xs rounded-full">Beginner</span>
+                </div>
+                
+                <div class="species-selector glass-effect rounded-xl p-6 cursor-pointer" data-species="grammostola-rosea">
+                    <div class="aspect-square mb-4 overflow-hidden rounded-lg">
+                        <img src="https://kimi-web-img.moonshot.cn/img/thumbs.dreamstime.com/df5514cd74d37d6d493882b2ceaada5fd4ed0763.jpg" alt="Grammostola rosea" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-crimson text-xl font-bold text-charcoal mb-2">Grammostola rosea</h3>
+                    <p class="text-slate text-sm">Chilean Rose Hair</p>
+                    <span class="inline-block mt-2 px-3 py-1 bg-sage text-white text-xs rounded-full">Beginner</span>
+                </div>
+                
+                <div class="species-selector glass-effect rounded-xl p-6 cursor-pointer" data-species="phidippus-audax">
+                    <div class="aspect-square mb-4 overflow-hidden rounded-lg">
+                        <img src="https://kimi-web-img.moonshot.cn/img/thumbs.dreamstime.com/c452783e441066aa56e5eb495effca74f8c26b5e.jpg" alt="Phidippus audax" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-crimson text-xl font-bold text-charcoal mb-2">Phidippus audax</h3>
+                    <p class="text-slate text-sm">Bold Jumping Spider</p>
+                    <span class="inline-block mt-2 px-3 py-1 bg-sage text-white text-xs rounded-full">Beginner</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Care Content -->
+    <section class="pb-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Phidippus regius Care Guide -->
+            <div id="phidippus-regius" class="care-content active">
+                <div class="glass-effect rounded-xl p-8 mb-8">
+                    <div class="flex items-center mb-6">
+                        <img src="https://kimi-web-img.moonshot.cn/img/www.bigappleherp.com/b3f9965590b2f2e942ca85f0418babf72ae0ef7c.jpg" alt="Phidippus regius" class="w-20 h-20 rounded-lg object-cover mr-4">
+                        <div>
+                            <h2 class="font-crimson text-3xl font-bold text-charcoal">Phidippus regius Care Guide</h2>
+                            <p class="text-slate">Regal Jumping Spider • Beginner Friendly</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="font-crimson text-2xl font-bold text-charcoal mb-4">Habitat Requirements</h3>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="flex justify-between mb-2">
+                                        <span class="text-slate">Enclosure Size</span>
+                                        <span class="text-charcoal font-semibold">4"×4"×7" minimum</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="progress-bar w-3/4 h-2 rounded-full"></div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between mb-2">
+                                        <span class="text-slate">Temperature</span>
+                                        <span class="text-charcoal font-semibold">70-80°F (21-27°C)</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="progress-bar w-4/5 h-2 rounded-full"></div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between mb-2">
+                                        <span class="text-slate">Humidity</span>
+                                        <span class="text-charcoal font-semibold">50-70%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="progress-bar w-3/5 h-2 rounded-full"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6">
+                                <h4 class="font-semibold text-charcoal mb-3">Setup Requirements</h4>
+                                <ul class="space-y-2 text-slate">
+                                    <li class="flex items-center">
+                                        <svg class="w-4 h-4 text-copper mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        Cross ventilation essential
+                                    </li>
+                                    <li class="flex items-center">
+                                        <svg class="w-4 h-4 text-copper mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                        </svg>
+                                Branches and plants for climbing
+                                    </li>
+                                    <li class="flex items-center">
+                                        <svg class="w-4 h-4 text-copper mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        Substrate: coconut fiber or peat moss
+                                    </li>
+                                    <li class="flex items-center">
+                                        <svg class="w-4 h-4 text-copper mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        Water dish (shallow)
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h3 class="font-crimson text-2xl font-bold text-charcoal mb-4">Feeding Schedule</h3>
+                            
+                            <div class="space-y-4">
+                                <div class="bg-sage/20 rounded-lg p-4">
+                                    <h4 class="font-semibold text-charcoal mb-2">Adults (1+ years)</h4>
+                                    <p class="text-slate text-sm">Every 5-7 days</p>
+                                    <p class="text-slate text-sm">Prey size: 1/2 spider body length</p>
+                                </div>
+                                
+                                <div class="bg-amber/20 rounded-lg p-4">
+                                    <h4 class="font-semibold text-charcoal mb-2">Juveniles (3-12 months)</h4>
+                                    <p class="text-slate text-sm">Every 3-5 days</p>
+                                    <p class="text-slate text-sm">Prey size: 1/3 spider body length</p>
+                                </div>
+                                
+                                <div class="bg-burgundy/20 rounded-lg p-4">
+                                    <h4 class="font-semibold text-charcoal mb-2">Spiderlings (0-3 months)</h4>
+                                    <p class="text-slate text-sm">Every 2-3 days</p>
+                                    <p class="text-slate text-sm">Prey size: fruit flies, pinhead crickets</p>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6">
+                                <h4 class="font-semibold text-charcoal mb-3">Approved Food Items</h4>
+                                <div class="grid grid-cols-2 gap-2 text-sm">
+                                    <div class="flex items-center text-slate">
+                                        <svg class="w-3 h-3 text-copper mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        Crickets
+                                    </div>
+                                    <div class="flex items-center text-slate">
+                                        <svg class="w-3 h-3 text-copper mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        Dubia roaches
+                                    </div>
+                                    <div class="flex items-center text-slate">
+                                        <svg class="w-3 h-3 text-copper mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        Mealworms
+                                    </div>
+                                    <div class="flex items-center text-slate">
+                                        <svg class="w-3 h-3 text-copper mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        Waxworms
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 grid md:grid-cols-3 gap-6">
+                        <div class="bg-copper/20 rounded-lg p-6">
+                            <h4 class="font-semibold text-charcoal mb-3">Handling Tips</h4>
+                            <ul class="space-y-2 text-slate text-sm">
+                                <li>• Minimize handling to reduce stress</li>
+                                <li>• Never handle during molting</li>
+                                <li>• Support from below, never grab</li>
+                                <li>• Wash hands before and after</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="bg-forest/20 rounded-lg p-6">
+                            <h4 class="font-semibold text-charcoal mb-3">Molting Care</h4>
+                            <ul class="space-y-2 text-slate text-sm">
+                                <li>• Increase humidity slightly</li>
+                                <li>• Do not feed during pre-molt</li>
+                                <li>• Never disturb molting spider</li>
+                                <li>• Wait 3-5 days before feeding</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="bg-burgundy/20 rounded-lg p-6">
+                            <h4 class="font-semibold text-charcoal mb-3">Health Signs</h4>
+                            <ul class="space-y-2 text-slate text-sm">
+                                <li>• Active hunting behavior</li>
+                                <li>• Shiny, intact exoskeleton</li>
+                                <li>• Regular eating patterns</li>
+                                <li>• Clear, bright eyes</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Additional species care guides would follow the same pattern -->
+            <div id="brachypelma-hamorii" class="care-content">
+                <div class="glass-effect rounded-xl p-8">
+                    <div class="flex items-center mb-6">
+                        <img src="https://kimi-web-img.moonshot.cn/img/fearnottarantulas.com/1ae9bf7ffba696b6992b6013c8d6ed4deeecc3da.jpg" alt="Brachypelma hamorii" class="w-20 h-20 rounded-lg object-cover mr-4">
+                        <div>
+                            <h2 class="font-crimson text-3xl font-bold text-charcoal">Brachypelma hamorii Care Guide</h2>
+                            <p class="text-slate">Mexican Red-Knee Tarantula • Beginner Friendly</p>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center py-12">
+                        <p class="text-slate text-lg">Detailed care guide coming soon...</p>
+                        <p class="text-slate mt-2">Our team is working on comprehensive care documentation for all species.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="grammostola-rosea" class="care-content">
+                <div class="glass-effect rounded-xl p-8">
+                    <div class="flex items-center mb-6">
+                        <img src="https://kimi-web-img.moonshot.cn/img/thumbs.dreamstime.com/df5514cd74d37d6d493882b2ceaada5fd4ed0763.jpg" alt="Grammostola rosea" class="w-20 h-20 rounded-lg object-cover mr-4">
+                        <div>
+                            <h2 class="font-crimson text-3xl font-bold text-charcoal">Grammostola rosea Care Guide</h2>
+                            <p class="text-slate">Chilean Rose Hair Tarantula • Beginner Friendly</p>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center py-12">
+                        <p class="text-slate text-lg">Detailed care guide coming soon...</p>
+                        <p class="text-slate mt-2">Our team is working on comprehensive care documentation for all species.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="phidippus-audax" class="care-content">
+                <div class="glass-effect rounded-xl p-8">
+                    <div class="flex items-center mb-6">
+                        <img src="https://kimi-web-img.moonshot.cn/img/thumbs.dreamstime.com/c452783e441066aa56e5eb495effca74f8c26b5e.jpg" alt="Phidippus audax" class="w-20 h-20 rounded-lg object-cover mr-4">
+                        <div>
+                            <h2 class="font-crimson text-3xl font-bold text-charcoal">Phidippus audax Care Guide</h2>
+                            <p class="text-slate">Bold Jumping Spider • Beginner Friendly</p>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center py-12">
+                        <p class="text-slate text-lg">Detailed care guide coming soon...</p>
+                        <p class="text-slate mt-2">Our team is working on comprehensive care documentation for all species.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Habitat Builder Tool -->
+    <section class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="font-crimson text-4xl font-bold text-ivory mb-4">Interactive Habitat Builder</h2>
+                <p class="text-xl text-ivory/80 max-w-2xl mx-auto">Design the perfect enclosure setup for your spider</p>
+            </div>
+            
+            <div class="glass-effect rounded-xl p-8">
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2">
+                        <h3 class="font-crimson text-2xl font-bold text-charcoal mb-4">Enclosure Designer</h3>
+                        <div class="habitat-builder" id="habitat-canvas">
+                            <div class="absolute inset-0 flex items-center justify-center text-slate/50">
+                                <p>Drag items from the palette to build your habitat</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between mt-4">
+                            <button id="clear-habitat" class="bg-slate text-white px-4 py-2 rounded-lg hover:bg-slate/80 transition-colors">
+                                Clear All
+                            </button>
+                            <button id="save-habitat" class="btn-primary text-white px-4 py-2 rounded-lg">
+                                Save Design
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="font-crimson text-2xl font-bold text-charcoal mb-4">Habitat Items</h3>
+                        <div class="space-y-3">
+                            <div class="habitat-item-selector flex items-center p-3 bg-sage/20 rounded-lg cursor-pointer" data-item="branch">
+                                <div class="w-12 h-12 bg-copper rounded-lg mr-3 flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-charcoal">Branch</h4>
+                                    <p class="text-slate text-sm">Climbing structure</p>
+                                </div>
+                            </div>
+                            
+                            <div class="habitat-item-selector flex items-center p-3 bg-forest/20 rounded-lg cursor-pointer" data-item="plant">
+                                <div class="w-12 h-12 bg-forest rounded-lg mr-3 flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-charcoal">Plant</h4>
+                                    <p class="text-slate text-sm">Natural decoration</p>
+                                </div>
+                            </div>
+                            
+                            <div class="habitat-item-selector flex items-center p-3 bg-burgundy/20 rounded-lg cursor-pointer" data-item="water-dish">
+                                <div class="w-12 h-12 bg-burgundy rounded-lg mr-3 flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-charcoal">Water Dish</h4>
+                                    <p class="text-slate text-sm">Hydration source</p>
+                                </div>
+                            </div>
+                            
+                            <div class="habitat-item-selector flex items-center p-3 bg-amber/20 rounded-lg cursor-pointer" data-item="hide">
+                                <div class="w-12 h-12 bg-amber rounded-lg mr-3 flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-charcoal">Hide</h4>
+                                    <p class="text-slate text-sm">Secure shelter</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6">
+                            <h4 class="font-semibold text-charcoal mb-3">Recommendations</h4>
+                            <div class="space-y-2 text-sm text-slate">
+                                <p>• Include at least 2-3 climbing structures</p>
+                                <p>• Provide hiding spots at different heights</p>
+                                <p>• Place water dish in accessible location</p>
+                                <p>• Add live or artificial plants for enrichment</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shopping Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed right-0 top-0 h-full w-96 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50">
+        <div class="p-6 border-b border-gray-200">
+            <div class="flex justify-between items-center">
+                <h3 class="font-crimson text-2xl font-bold text-charcoal">Shopping Cart</h3>
+                <button id="cart-close" class="text-slate hover:text-charcoal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6">
+            <p class="text-slate text-center">Your cart is empty</p>
+        </div>
+        
+        <div class="border-t border-gray-200 p-6">
+            <div class="flex justify-between items-center mb-4">
+                <span class="font-semibold text-charcoal">Total:</span>
+                <span id="cart-total" class="font-bold text-2xl text-copper">$0</span>
+            </div>
+            <button class="w-full btn-primary text-white py-3 rounded-lg font-semibold">
+                Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- Cart Overlay -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+
+    <script src="main.js"></script>
+</body>
+</html>

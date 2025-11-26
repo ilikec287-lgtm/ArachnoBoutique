@@ -1,0 +1,11 @@
+{
+  "appId": "com.arachno.boutique",
+  "appName": "ArachnoBoutique",
+  "bundledWebRuntime": false,
+  "npmClient": "npm",
+  "webDir": "public",
+  "server": {
+    "iosScheme": "capacitor",
+    "androidScheme": "https"
+  }
+}
